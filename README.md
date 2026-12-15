@@ -4,6 +4,32 @@ A modern, zero-dependency **AMD Radeon GPU Management, Circular Gauge Telemetry 
 
 Built natively on Unraid 7's Linux 6.x `amdgpu` sysfs, `hwmon`, and DRM `fdinfo` interfaces — no fragile external binaries required.
 
+---
+
+## Screenshots
+
+### 1. Native Unraid 7 Dashboard Tile
+Compact 4-ring circular gauge widget right on your Unraid Dashboard displaying live **GPU Load %**, **VRAM %**, **Edge Temperature**, and **Power Draw (W)**, along with **Fan / Zero-RPM status**, **Hotspot temperature**, active GPU processes/containers, and a direct settings shortcut.
+
+![AMD GPU Pro — Native Unraid 7 Dashboard Tile](docs/screenshots/dashboard-tile.png)
+
+### 2. Telemetry & Overview (`Settings → AMD GPU Pro`)
+Real-time **5-ring circular radial gauge bar** (GPU Core Load, VRAM/GTT Usage, Edge/Hotspot/Memory Temperature, Power Draw vs. TDP Cap, and Fan Speed/Mode), paired with a **2-minute rolling telemetry trend chart** and a **Hardware & VCN Video Codec Matrix** showing hardware decode/encode capabilities (`H.264`, `HEVC 8-bit`, `HEVC 10-bit`, `VP9`, `AV1`) and PCIe link details.
+
+![AMD GPU Pro — Telemetry & Overview](docs/screenshots/telemetry-overview.png)
+
+### 3. Docker & Plex / AI Passthrough Setup
+Checks host **VA-API (`/dev/dri`)** and **ROCm (`/dev/kfd`)** device readiness with a 1-click permission fixer, scans your installed Docker containers (Plex, Jellyfin, Emby, Tdarr, Immich, Ollama, Scrypted, Frigate, etc.), and lets you safely back up and patch Unraid Docker XML templates with **1-click `+ Attach AMD GPU to Template`** or copy the exact `--device` flags.
+
+![AMD GPU Pro — Docker & Plex Setup](docs/screenshots/docker-plex-setup.png)
+
+### 4. Power, Workload Profile & Fan Tuning
+Safe, hardware-clamped **Power Limit Cap (W)** slider, **Performance Level** selector (`auto`, `low`, `high`, `manual`), **AMD Workload Power Profile** selector (`VIDEO` for transcoding, `COMPUTE` for ROCm AI, `POWER_SAVING`, `3D_FULL_SCREEN`), **Fan Auto (Zero-RPM) / Manual PWM** control with thermal safety guardrails, 1-click **Restore Stock Defaults**, and automatic persistence across reboots on array start.
+
+![AMD GPU Pro — Power, Profile & Fan Controls](docs/screenshots/power-profile-fan.png)
+
+---
+
 ## Features
 
 - **Animated Circular Radial Gauges:** Real-time SVG ring bars for **GPU Load %**, **VRAM Usage %**, **Temperature (Edge / Hotspot / Mem)**, **Power Draw vs. Cap (W)**, and **Fan Speed (PWM % / RPM / Zero-RPM)**.
