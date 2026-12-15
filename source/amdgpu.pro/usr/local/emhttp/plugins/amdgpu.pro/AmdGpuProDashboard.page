@@ -1,0 +1,126 @@
+Menu="Dashboard:0"
+Cond="version_compare(parse_ini_file('/etc/unraid-version')['version'],'6.12.0-beta6', '>')"
+---
+<?php
+$agpDashVer = @trim((string)@file_get_contents('/boot/config/plugins/amdgpu.pro/version')) ?: '2026.12.14';
+$pluginname = 'amdgpu.pro';
+
+$mytiles[$pluginname]['column2'] = <<<EOT
+<tbody id="db-amdgpu-pro" title="AMD GPU Pro">
+<tr><td>
+  <i class="fa fa-microchip f32"></i>
+  <div class="section">AMD GPU Pro<br><span id="agp-dash-model">Detecting Radeon GPU...</span><br><br></div>
+  <a href="/Settings/AmdGpuPro" title="Open AMD GPU Pro"><i class="fa fa-fw fa-cog control"></i></a>
+</td></tr>
+<tr><td>
+  <link rel="stylesheet" href="/plugins/amdgpu.pro/styles/amdgpu_pro.css?v={$agpDashVer}">
+  <div class="agp-dash-wrap">
+    <div class="agp-dash-rings">
+      <div class="agp-dash-ring-item">
+        <div class="agp-dash-ring-box">
+          <svg viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(128,128,128,0.22)" stroke-width="7" stroke-linecap="round" stroke-dasharray="150.8 201.1"></circle>
+            <circle id="agp-d-load-ring" cx="40" cy="40" r="32" fill="none" stroke="#ff5e1a" stroke-width="7" stroke-linecap="round" stroke-dasharray="150.8 201.1" stroke-dashoffset="150.8" style="transition:stroke-dashoffset 0.5s ease,stroke 0.3s ease;"></circle>
+          </svg>
+          <div id="agp-d-load-val" class="agp-dash-ring-val">0%</div>
+        </div>
+        <div class="agp-dash-ring-lbl">GPU</div>
+      </div>
+
+      <div class="agp-dash-ring-item">
+        <div class="agp-dash-ring-box">
+          <svg viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(128,128,128,0.22)" stroke-width="7" stroke-linecap="round" stroke-dasharray="150.8 201.1"></circle>
+            <circle id="agp-d-vram-ring" cx="40" cy="40" r="32" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round" stroke-dasharray="150.8 201.1" stroke-dashoffset="150.8" style="transition:stroke-dashoffset 0.5s ease,stroke 0.3s ease;"></circle>
+          </svg>
+          <div id="agp-d-vram-val" class="agp-dash-ring-val">0%</div>
+        </div>
+        <div class="agp-dash-ring-lbl">VRAM</div>
+      </div>
+
+      <div class="agp-dash-ring-item">
+        <div class="agp-dash-ring-box">
+          <svg viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(128,128,128,0.22)" stroke-width="7" stroke-linecap="round" stroke-dasharray="150.8 201.1"></circle>
+            <circle id="agp-d-temp-ring" cx="40" cy="40" r="32" fill="none" stroke="#22c55e" stroke-width="7" stroke-linecap="round" stroke-dasharray="150.8 201.1" stroke-dashoffset="150.8" style="transition:stroke-dashoffset 0.5s ease,stroke 0.3s ease;"></circle>
+          </svg>
+          <div id="agp-d-temp-val" class="agp-dash-ring-val">--°C</div>
+        </div>
+        <div class="agp-dash-ring-lbl">Temp</div>
+      </div>
+
+      <div class="agp-dash-ring-item">
+        <div class="agp-dash-ring-box">
+          <svg viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(128,128,128,0.22)" stroke-width="7" stroke-linecap="round" stroke-dasharray="150.8 201.1"></circle>
+            <circle id="agp-d-power-ring" cx="40" cy="40" r="32" fill="none" stroke="#ff5e1a" stroke-width="7" stroke-linecap="round" stroke-dasharray="150.8 201.1" stroke-dashoffset="150.8" style="transition:stroke-dashoffset 0.5s ease,stroke 0.3s ease;"></circle>
+          </svg>
+          <div id="agp-d-power-val" class="agp-dash-ring-val">--W</div>
+        </div>
+        <div class="agp-dash-ring-lbl">Power</div>
+      </div>
+    </div>
+
+    <div class="agp-dash-footer">
+      <span id="agp-dash-meta">Fan: -- | Hotspot: --</span>
+      <span id="agp-dash-apps">Active apps: 0</span>
+    </div>
+  </div>
+</td></tr>
+</tbody>
+<script>
+(function() {
+  var ARC = 150.8;
+  function setRing(id, pct, text, color) {
+    var r = document.getElementById(id + '-ring');
+    var v = document.getElementById(id + '-val');
+    var c = Math.max(0, Math.min(100, Number(pct) || 0));
+    if (r) {
+      r.setAttribute('stroke-dashoffset', (ARC - (c / 100) * ARC).toFixed(1));
+      if (color) r.setAttribute('stroke', color);
+    }
+    if (v) v.textContent = text;
+  }
+  async function updateDash() {
+    if (document.visibilityState === 'hidden') return;
+    try {
+      var res = await fetch('/plugins/amdgpu.pro/server/telemetry.php', { cache: 'no-store' });
+      var data = await res.json();
+      if (!data || !data.ok || !data.gpus || !data.gpus.length) return;
+      var g = data.gpus[0];
+      var mEl = document.getElementById('agp-dash-model');
+      if (mEl) mEl.textContent = g.name + ' (' + g.pci + ')';
+
+      var load = g.gpu_busy_pct || 0;
+      setRing('agp-d-load', load, Math.round(load) + '%', load >= 85 ? '#ef4444' : load >= 60 ? '#f59e0b' : '#ff5e1a');
+
+      var vramPct = (g.vram && g.vram.pct) ? g.vram.pct : 0;
+      setRing('agp-d-vram', vramPct, Math.round(vramPct) + '%', vramPct >= 88 ? '#ef4444' : '#38bdf8');
+
+      var edge = (g.temps && g.temps.edge != null) ? g.temps.edge : null;
+      var hot = (g.temps && g.temps.junction != null) ? g.temps.junction : null;
+      var tPct = edge != null ? Math.max(5, Math.min(100, ((edge - 20) / 85) * 100)) : 0;
+      setRing('agp-d-temp', tPct, edge != null ? Math.round(edge) + '°C' : 'N/A', edge >= 80 ? '#ef4444' : edge >= 62 ? '#f59e0b' : '#22c55e');
+
+      var pNow = (g.power && g.power.now_w != null) ? g.power.now_w : null;
+      var pPct = (g.power && g.power.pct) ? g.power.pct : 0;
+      setRing('agp-d-power', pPct, pNow != null ? Math.round(pNow) + 'W' : 'N/A', '#ff5e1a');
+
+      var fanTxt = (g.fan && g.fan.zero_rpm) ? 'Zero-RPM' : (g.fan && g.fan.rpm != null ? g.fan.rpm + ' RPM' : 'N/A');
+      var metaEl = document.getElementById('agp-dash-meta');
+      if (metaEl) metaEl.textContent = 'Fan: ' + fanTxt + ' | Hotspot: ' + (hot != null ? Math.round(hot) + '°C' : 'N/A');
+
+      var appsEl = document.getElementById('agp-dash-apps');
+      if (appsEl) {
+        var procs = data.processes || [];
+        var names = [...new Set(procs.map(function(p) { return p.container || p.process; }))];
+        appsEl.textContent = names.length ? ('Active: ' + names.slice(0, 3).join(', ')) : 'Idle (0 active apps)';
+      }
+    } catch (e) {}
+  }
+  updateDash();
+  setInterval(updateDash, 3000);
+})();
+</script>
+EOT;
+?>

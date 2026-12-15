@@ -1,0 +1,279 @@
+Menu="Utilities"
+Title="AMD GPU Pro"
+Icon="amdgpu.pro.png"
+---
+<?php
+$agpVersion = @trim((string)@file_get_contents('/boot/config/plugins/amdgpu.pro/version')) ?: '2026.12.14';
+?>
+<link rel="stylesheet" href="/plugins/amdgpu.pro/styles/amdgpu_pro.css?v=<?=htmlspecialchars($agpVersion)?>">
+
+<div id="agp-app" class="agp-root">
+  <!-- Header -->
+  <div class="agp-header">
+    <div class="agp-brand">
+      <img src="/plugins/amdgpu.pro/images/amdgpu.pro.png" alt="AMD GPU Pro">
+      <div>
+        <div class="agp-title">AMD GPU Pro</div>
+        <div class="agp-subtitle">Real-time Radeon Telemetry, Docker / Plex Passthrough &amp; Tuning for Unraid 7</div>
+      </div>
+    </div>
+    <div class="agp-header-controls">
+      <select id="agp-gpu-select" class="agp-select" aria-label="Select AMD GPU">
+        <option value="">Detecting AMD GPUs...</option>
+      </select>
+      <span id="agp-arch-pill" class="agp-pill info">AMD Radeon</span>
+      <span id="agp-driver-pill" class="agp-pill ok"><span class="agp-dot"></span> Driver: amdgpu</span>
+    </div>
+  </div>
+
+  <!-- Empty state if no AMD GPU found -->
+  <div id="agp-no-gpu" class="agp-card" style="display:none;text-align:center;padding:32px;">
+    <h3 style="margin-top:0;">No AMD GPU Detected</h3>
+    <p style="opacity:0.8;max-width:600px;margin:8px auto 0;">
+      No PCI vendor <code>0x1002</code> graphics device was found in <code>/sys/class/drm</code> or <code>/sys/bus/pci/devices</code>.
+      Ensure your AMD GPU or Ryzen iGPU is enabled in BIOS and not blacklisted in Unraid boot config.
+    </p>
+  </div>
+
+  <div id="agp-main-content">
+    <!-- Navigation Tabs -->
+    <div class="agp-tabs">
+      <button type="button" class="agp-tab-btn active" data-tab="agp-tab-overview">Telemetry &amp; Overview</button>
+      <button type="button" class="agp-tab-btn" data-tab="agp-tab-docker">Docker &amp; Plex Setup</button>
+      <button type="button" class="agp-tab-btn" data-tab="agp-tab-tuning">Power, Profile &amp; Fan</button>
+    </div>
+
+    <!-- TAB 1: TELEMETRY & OVERVIEW -->
+    <div id="agp-tab-overview" class="agp-panel active">
+      <!-- 5 Circular SVG Radial Gauges -->
+      <div class="agp-gauges-grid">
+        <!-- GPU Load -->
+        <div class="agp-gauge-card">
+          <div class="agp-gauge-label">GPU Core Load</div>
+          <div class="agp-ring-wrap">
+            <svg class="agp-ring-svg" viewBox="0 0 128 128">
+              <circle class="agp-ring-track" cx="64" cy="64" r="52"></circle>
+              <circle id="agp-g-load-fill" class="agp-ring-fill" cx="64" cy="64" r="52" stroke="#ff5e1a"></circle>
+            </svg>
+            <div class="agp-ring-center">
+              <div id="agp-g-load-val" class="agp-ring-value">0%</div>
+              <div id="agp-g-load-unit" class="agp-ring-unit">-- MHz</div>
+            </div>
+          </div>
+          <div id="agp-g-load-meta" class="agp-gauge-meta"></div>
+        </div>
+
+        <!-- VRAM Usage -->
+        <div class="agp-gauge-card">
+          <div class="agp-gauge-label">VRAM Usage</div>
+          <div class="agp-ring-wrap">
+            <svg class="agp-ring-svg" viewBox="0 0 128 128">
+              <circle class="agp-ring-track" cx="64" cy="64" r="52"></circle>
+              <circle id="agp-g-vram-fill" class="agp-ring-fill" cx="64" cy="64" r="52" stroke="#38bdf8"></circle>
+            </svg>
+            <div class="agp-ring-center">
+              <div id="agp-g-vram-val" class="agp-ring-value">0%</div>
+              <div id="agp-g-vram-unit" class="agp-ring-unit">0 MiB</div>
+            </div>
+          </div>
+          <div id="agp-g-vram-meta" class="agp-gauge-meta"></div>
+        </div>
+
+        <!-- Temperature -->
+        <div class="agp-gauge-card">
+          <div class="agp-gauge-label">Temperature</div>
+          <div class="agp-ring-wrap">
+            <svg class="agp-ring-svg" viewBox="0 0 128 128">
+              <circle class="agp-ring-track" cx="64" cy="64" r="52"></circle>
+              <circle id="agp-g-temp-fill" class="agp-ring-fill" cx="64" cy="64" r="52" stroke="#22c55e"></circle>
+            </svg>
+            <div class="agp-ring-center">
+              <div id="agp-g-temp-val" class="agp-ring-value">--°C</div>
+              <div id="agp-g-temp-unit" class="agp-ring-unit">Edge Temp</div>
+            </div>
+          </div>
+          <div id="agp-g-temp-meta" class="agp-gauge-meta"></div>
+        </div>
+
+        <!-- Power Draw -->
+        <div class="agp-gauge-card">
+          <div class="agp-gauge-label">Power Draw</div>
+          <div class="agp-ring-wrap">
+            <svg class="agp-ring-svg" viewBox="0 0 128 128">
+              <circle class="agp-ring-track" cx="64" cy="64" r="52"></circle>
+              <circle id="agp-g-power-fill" class="agp-ring-fill" cx="64" cy="64" r="52" stroke="#ff5e1a"></circle>
+            </svg>
+            <div class="agp-ring-center">
+              <div id="agp-g-power-val" class="agp-ring-value">--W</div>
+              <div id="agp-g-power-unit" class="agp-ring-unit">of --W Cap</div>
+            </div>
+          </div>
+          <div id="agp-g-power-meta" class="agp-gauge-meta"></div>
+        </div>
+
+        <!-- Fan Speed -->
+        <div class="agp-gauge-card">
+          <div class="agp-gauge-label">Fan Speed</div>
+          <div class="agp-ring-wrap">
+            <svg class="agp-ring-svg" viewBox="0 0 128 128">
+              <circle class="agp-ring-track" cx="64" cy="64" r="52"></circle>
+              <circle id="agp-g-fan-fill" class="agp-ring-fill" cx="64" cy="64" r="52" stroke="#64748b"></circle>
+            </svg>
+            <div class="agp-ring-center">
+              <div id="agp-g-fan-val" class="agp-ring-value">0%</div>
+              <div id="agp-g-fan-unit" class="agp-ring-unit">0 RPM</div>
+            </div>
+          </div>
+          <div id="agp-g-fan-meta" class="agp-gauge-meta"></div>
+        </div>
+      </div>
+
+      <!-- Rolling Telemetry Chart & Specs/Codecs -->
+      <div class="agp-grid-2">
+        <div class="agp-card" style="margin-bottom:0;">
+          <div class="agp-card-title">
+            <span>Live Telemetry Trend (2-Minute Rolling Window)</span>
+            <span class="agp-pill">Polling: 2s</span>
+          </div>
+          <div class="agp-chart-wrap">
+            <svg id="agp-sparkline-svg" class="agp-chart-svg" viewBox="0 0 600 120" preserveAspectRatio="none"></svg>
+          </div>
+          <div class="agp-chart-legend">
+            <span class="agp-legend-item"><span class="agp-legend-swatch" style="background:#ff5e1a;"></span>GPU Load (%)</span>
+            <span class="agp-legend-item"><span class="agp-legend-swatch" style="background:#22c55e;"></span>Edge Temp (°C)</span>
+            <span class="agp-legend-item"><span class="agp-legend-swatch" style="background:#38bdf8;"></span>Power (% of Cap)</span>
+          </div>
+        </div>
+
+        <div class="agp-card" style="margin-bottom:0;">
+          <div class="agp-card-title">
+            <span>Hardware &amp; VCN Video Codec Matrix</span>
+          </div>
+          <div id="agp-specs-kv" class="agp-kv-list"></div>
+          <div id="agp-codecs-grid" class="agp-codecs-grid"></div>
+        </div>
+      </div>
+
+      <!-- Per-Container Live GPU Processes -->
+      <div class="agp-card">
+        <div class="agp-card-title">
+          <span>Active GPU Processes &amp; Containers (DRM fdinfo)</span>
+          <span class="agp-pill info">Per-Container Transcode &amp; VRAM Monitor</span>
+        </div>
+        <table class="agp-table">
+          <thead>
+            <tr>
+              <th>Docker Container / Host</th>
+              <th>Process</th>
+              <th>PID</th>
+              <th>VRAM Used</th>
+              <th>Active Engines</th>
+            </tr>
+          </thead>
+          <tbody id="agp-procs-body">
+            <tr><td colspan="5" style="text-align:center;opacity:0.65;">Scanning active DRM clients...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 2: DOCKER & PLEX SETUP -->
+    <div id="agp-tab-docker" class="agp-panel">
+      <div class="agp-card">
+        <div class="agp-card-title">
+          <span>Host AMD GPU Device Readiness</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="agp-fix-perms-btn" class="agp-btn primary sm">Fix /dev/dri &amp; /dev/kfd Permissions</button>
+            <button type="button" id="agp-toggle-all-docker" class="agp-btn sm">Show All Containers</button>
+            <button type="button" id="agp-refresh-docker" class="agp-btn sm">Rescan Docker</button>
+          </div>
+        </div>
+        <div id="agp-dev-status" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;"></div>
+        <div style="font-size:0.83rem;opacity:0.8;line-height:1.45;">
+          Click <strong>+ Attach AMD GPU to Template</strong> on Plex, Jellyfin, Emby, Tdarr, Frigate, Immich, or Ollama to safely back up and add
+          <code>/dev/dri</code> (plus <code>/dev/kfd</code> &amp; <code>HSA_OVERRIDE_GFX_VERSION</code> for ROCm AI containers) to your Unraid Docker XML template.
+          Then open the <strong>Docker</strong> tab &rarr; click the container &rarr; <strong>Edit</strong> &rarr; <strong>Apply</strong> to activate hardware acceleration immediately.
+        </div>
+      </div>
+
+      <div id="agp-docker-grid" class="agp-docker-grid"></div>
+    </div>
+
+    <!-- TAB 3: POWER, PROFILE & FAN TUNING -->
+    <div id="agp-tab-tuning" class="agp-panel">
+      <div class="agp-card">
+        <div class="agp-card-title">
+          <span>AMD GPU Power, Workload Profile &amp; Fan Controls</span>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="agp-reset-stock-btn" class="agp-btn sm">Restore Stock Defaults</button>
+            <button type="button" id="agp-apply-tuning-btn" class="agp-btn primary sm">Apply &amp; Save Settings</button>
+          </div>
+        </div>
+
+        <div id="agp-power-row" class="agp-control-row">
+          <div class="agp-control-info">
+            <div class="agp-control-label">Power Limit Cap (Watts)</div>
+            <div class="agp-control-desc">Clamped strictly between your card's hardware VBIOS minimum and maximum limits (<code>power1_cap</code>).</div>
+          </div>
+          <div class="agp-slider-wrap">
+            <input type="range" id="agp-power-slider" min="50" max="200" step="1" value="140">
+            <span id="agp-power-val" class="agp-slider-val">-- W</span>
+          </div>
+        </div>
+
+        <div class="agp-control-row">
+          <div class="agp-control-info">
+            <div class="agp-control-label">Performance Level (<code>power_dpm_force_performance_level</code>)</div>
+            <div class="agp-control-desc"><strong>auto</strong> lets the card idle at ~4W and boost on demand. Use <strong>low</strong> for quiet low-power servers or <strong>manual</strong> when selecting a specific workload profile below.</div>
+          </div>
+          <select id="agp-perf-select" class="agp-select">
+            <option value="auto">auto (Recommended)</option>
+            <option value="low">low (Power Saver)</option>
+            <option value="high">high (Max Clocks)</option>
+            <option value="manual">manual (Custom Profile)</option>
+          </select>
+        </div>
+
+        <div class="agp-control-row">
+          <div class="agp-control-info">
+            <div class="agp-control-label">AMD Workload Power Profile (<code>pp_power_profile_mode</code>)</div>
+            <div class="agp-control-desc">Select <strong>VIDEO</strong> for smoother Plex/Jellyfin VCN transcoding, <strong>COMPUTE</strong> for Ollama/ROCm AI workloads, or <strong>POWER_SAVING</strong> for minimal idle wattage.</div>
+          </div>
+          <select id="agp-profile-select" class="agp-select">
+            <option value="">— Keep Default / Auto —</option>
+          </select>
+        </div>
+
+        <div class="agp-control-row">
+          <div class="agp-control-info">
+            <div class="agp-control-label">GPU Fan Control (<code>pwm1_enable</code> / <code>pwm1</code>)</div>
+            <div class="agp-control-desc"><strong>Auto (VBIOS)</strong> preserves native Zero-RPM idle behavior. Manual mode enforces a built-in thermal safety floor (min 30% if GPU &ge; 65&deg;C).</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;">
+            <select id="agp-fan-mode" class="agp-select" style="min-width:150px;">
+              <option value="auto">Auto (VBIOS / Zero-RPM)</option>
+              <option value="manual">Manual PWM</option>
+            </select>
+            <div class="agp-slider-wrap" style="min-width:200px;">
+              <input type="range" id="agp-fan-slider" min="0" max="100" step="1" value="40" disabled>
+              <span id="agp-fan-val" class="agp-slider-val">Auto</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="agp-control-row">
+          <div class="agp-control-info">
+            <div class="agp-control-label">Persist Settings Across Reboots</div>
+            <div class="agp-control-desc">Automatically re-apply saved AMD GPU tuning when Unraid starts the array.</div>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;">
+            <input type="checkbox" id="agp-apply-boot" checked> Apply automatically on array start
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="agp-toast" class="agp-toast" role="status" aria-live="polite"></div>
+<script src="/plugins/amdgpu.pro/scripts/amdgpu_pro.js?v=<?=htmlspecialchars($agpVersion)?>"></script>

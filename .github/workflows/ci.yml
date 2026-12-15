@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Validate PHP, XML, JS & Package Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php-cli libxml2-utils xz-utils
+
+      - name: Lint PHP files
+        run: |
+          find source/amdgpu.pro -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Lint shell scripts
+        run: |
+          bash -n pkg_build.sh
+          bash -n source/amdgpu.pro/usr/local/emhttp/plugins/amdgpu.pro/event/started
+
+      - name: Validate XML manifests
+        run: |
+          xmllint --noout amdgpu.pro.plg
+          xmllint --noout ca-template/amdgpu.pro.xml
+
+      - name: Test Slackware package build
+        run: |
+          chmod +x pkg_build.sh
+          ./pkg_build.sh --version "2026.12.14"
+          ls -lh dist/

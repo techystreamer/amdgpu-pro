@@ -1,0 +1,79 @@
+<?xml version="1.0" standalone="yes"?>
+<!DOCTYPE PLUGIN [
+<!ENTITY name "amdgpu.pro">
+<!ENTITY author "techystreamer">
+<!ENTITY github "&author;/amdgpu-pro">
+<!ENTITY launch "Settings/AmdGpuPro">
+<!ENTITY plugdir "/usr/local/emhttp/plugins/&name;">
+<!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/&name;.plg">
+<!ENTITY version "2026.12.14">
+<!ENTITY md5 "00000000000000000000000000000000">
+<!ENTITY pkgname "&name;-&version;-x86_64-1">
+]>
+
+<PLUGIN name="&name;" author="&author;" version="&version;" launch="&launch;" pluginURL="&pluginURL;" icon="microchip" support="https://github.com/techystreamer/amdgpu-pro/issues" min="7.0.0">
+    <CHANGES>
+After installing or updating, hard-refresh your browser (Ctrl/Cmd+Shift+R) if the AMD GPU Pro page or Dashboard tile does not display immediately.
+
+###2026.12.14
+- Initial release of AMD GPU Pro (`amdgpu.pro`) for Unraid 7.x
+- Graphic circular SVG radial gauges for GPU Load, VRAM Usage, Temperature (Edge / Hotspot / Memory), Power Draw vs. Cap, and Fan Speed / Zero-RPM
+- Native Unraid 7 Dashboard widget with 4 animated circular gauges and active container readout
+- Live 2-minute rolling telemetry sparkline and per-container DRM fdinfo monitor (GPU VRAM + GFX / VCN Decode / VCN Encode / Compute activity)
+- Hardware VCN video codec matrix (H.264, HEVC 8/10-bit, VP9, AV1) across RDNA1/2/3/4, Vega, and Ryzen APUs
+- One-click Docker &amp; Plex / Jellyfin / Emby / Tdarr / Immich / Ollama passthrough helper: safely backs up and patches Unraid Docker XML templates with `/dev/dri` (plus optional `/dev/kfd` &amp; `HSA_OVERRIDE_GFX_VERSION`) and `/dev/dri` permission fixer
+- Safe AMD GPU Power Cap, Performance Level, Workload Power Profile (`VIDEO`, `COMPUTE`, `POWER_SAVING`, etc.), and Fan PWM controls with thermal guardrails and automatic re-apply on array start
+    </CHANGES>
+
+    <!-- Package archive -->
+    <FILE Name="/boot/config/plugins/&name;/&pkgname;.txz" Run="upgradepkg --install-new --reinstall">
+        <URL>https://github.com/&github;/releases/download/v&version;/&pkgname;.txz</URL>
+        <MD5>&md5;</MD5>
+    </FILE>
+
+    <!-- Post install -->
+    <FILE Run="/bin/bash">
+        <INLINE>
+            # Clean up older package archives once the new package is installed
+            rm -f $(ls /boot/config/plugins/&name;/&name;*.txz 2>/dev/null | grep -v '&pkgname;')
+            for p in /var/log/packages/&name;-*; do
+                [ -e "$p" ] || continue
+                case "$(basename "$p")" in &pkgname;) continue;; esac
+                rm -f "$p"
+            done
+
+            mkdir -p /boot/config/plugins/&name;
+            chmod +x &plugdir;/event/started &plugdir;/scripts/apply_settings.php 2>/dev/null || true
+
+            if [ -f /boot/config/plugins/&name;/version ]; then
+                ACTION="Updated"
+            else
+                ACTION="Installed"
+            fi
+            echo "&version;" > /boot/config/plugins/&name;/version
+
+            # Apply any saved settings immediately on install/boot
+            /usr/bin/php &plugdir;/scripts/apply_settings.php >/dev/null 2>&amp;1 || true
+
+            echo ""
+            echo "  AMD GPU Pro (&name;) — $ACTION (v&version;)"
+            echo "  Open Settings -> AMD GPU Pro (or check your Unraid Dashboard tile)"
+            echo "  GitHub: https://github.com/&github;"
+            echo ""
+        </INLINE>
+    </FILE>
+
+    <!-- Remove the plugin -->
+    <FILE Run="/bin/bash" Method="remove">
+        <INLINE>
+            for p in /var/log/packages/&name;-*; do
+                [ -e "$p" ] || continue
+                removepkg "$(basename "$p")"
+            done
+            rm -rf &plugdir;
+            rm -rf /boot/config/plugins/&name;
+            rm -f /tmp/amdgpu_pro_fdinfo.json /tmp/amdgpu_pro_docker_map.json
+        </INLINE>
+    </FILE>
+
+</PLUGIN>

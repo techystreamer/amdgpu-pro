@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Plugin>
+  <Name>AMD GPU Pro</Name>
+  <PluginURL>https://raw.githubusercontent.com/techystreamer/amdgpu-pro/main/amdgpu.pro.plg</PluginURL>
+  <PluginAuthor>techystreamer</PluginAuthor>
+  <Project>https://github.com/techystreamer/amdgpu-pro</Project>
+  <ReadMe>https://github.com/techystreamer/amdgpu-pro/blob/main/README.md</ReadMe>
+  <Support>https://github.com/techystreamer/amdgpu-pro/issues</Support>
+  <Icon>https://raw.githubusercontent.com/techystreamer/amdgpu-pro/main/ca-template/icon.png</Icon>
+  <Category>Tools:Utilities</Category>
+  <MinVer>7.0.0</MinVer>
+  <License>MIT</License>
+  <ExtraSearchTerms>amd radeon gpu rx rdna telemetry transcoding plex jellyfin vaapi rocm fan power dashboard</ExtraSearchTerms>
+  <Overview>
+AMD GPU Pro is a zero-dependency AMD Radeon GPU management, telemetry, and Docker/Plex passthrough plugin built for Unraid 7.x.
+
+Key Features:
+- Circular SVG Radial Gauges: Live animated rings for GPU Core Load, VRAM Usage, Temperature (Edge, Hotspot/Junction, Memory), Power Draw vs. Cap, and Fan Speed / Zero-RPM.
+- Native Unraid 7 Dashboard Tile: Compact 4-ring circular gauge widget right on your Unraid Dashboard showing GPU %, VRAM %, Temp, Power, Fan, and active containers.
+- Per-Container GPU Monitor (DRM fdinfo): Identifies which Docker containers (Plex, Jellyfin, Tdarr, Ollama, etc.) are using your AMD GPU, their VRAM footprint, and active GFX / VCN Decode / VCN Encode / Compute engines.
+- One-Click Docker &amp; Plex Setup Helper: Automatically scans your containers and safely backs up &amp; patches Unraid Docker XML templates with /dev/dri (plus optional /dev/kfd and HSA_OVERRIDE_GFX_VERSION for ROCm AI containers) alongside a 1-click /dev/dri permission fixer.
+- Safe Power, Workload Profile &amp; Fan Tuning: Adjust hardware-clamped Power Cap (W), AMD Workload Power Profiles (VIDEO for transcoding, COMPUTE for ROCm, POWER_SAVING), Performance Levels, and Fan PWM with thermal guardrails and automatic persistence on array start.
+  </Overview>
+</Plugin>
