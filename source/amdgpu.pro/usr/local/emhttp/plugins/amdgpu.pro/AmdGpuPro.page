@@ -189,7 +189,7 @@ $agpVersion = @trim((string)@file_get_contents('/boot/config/plugins/amdgpu.pro/
           </div>
         </div>
         <div id="agp-dev-status" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;"></div>
-        <div style="font-size:0.83rem;opacity:0.8;line-height:1.45;">
+        <div style="font-size:13.5px;opacity:0.85;line-height:1.5;">
           Click <strong>+ Attach AMD GPU to Template</strong> on Plex, Jellyfin, Emby, Tdarr, Frigate, Immich, or Ollama to safely back up and add
           <code>/dev/dri</code> (plus <code>/dev/kfd</code> &amp; <code>HSA_OVERRIDE_GFX_VERSION</code> for ROCm AI containers) to your Unraid Docker XML template.
           Then open the <strong>Docker</strong> tab &rarr; click the container &rarr; <strong>Edit</strong> &rarr; <strong>Apply</strong> to activate hardware acceleration immediately.

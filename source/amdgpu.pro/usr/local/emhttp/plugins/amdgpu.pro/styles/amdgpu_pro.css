@@ -1,4 +1,5 @@
 /* AMD GPU Pro — Theme-adaptive styles & circular radial gauges for Unraid 7.x */
+/* Uses explicit px typography so Unraid's html { font-size: 62.5% } never shrinks text */
 
 .agp-root {
   --agp-accent: #ff5e1a;
@@ -12,9 +13,11 @@
   --agp-border: rgba(128, 128, 128, 0.24);
   --agp-track: rgba(128, 128, 128, 0.22);
   --agp-muted: rgba(156, 163, 175, 0.95);
-  max-width: 1360px;
+  max-width: 1380px;
   margin: 0 auto 36px;
   font-family: inherit;
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 /* Header */
@@ -24,7 +27,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 16px 20px;
+  padding: 18px 22px;
   border-radius: 12px;
   background: var(--agp-surface);
   border: 1px solid var(--agp-border);
@@ -38,23 +41,23 @@
 }
 
 .agp-brand img {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
+  width: 48px;
+  height: 48px;
+  border-radius: 11px;
   flex-shrink: 0;
 }
 
 .agp-title {
-  font-size: 1.35rem;
+  font-size: 22px;
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
 }
 
 .agp-subtitle {
-  font-size: 0.85rem;
-  opacity: 0.78;
-  margin-top: 2px;
+  font-size: 13.5px;
+  opacity: 0.8;
+  margin-top: 3px;
 }
 
 .agp-header-controls {
@@ -65,22 +68,22 @@
 }
 
 .agp-select {
-  padding: 6px 12px;
+  padding: 7px 12px;
   border-radius: 8px;
   border: 1px solid var(--agp-border);
   background: var(--agp-surface-strong);
   color: inherit;
-  font-size: 0.88rem;
-  min-width: 220px;
+  font-size: 13.5px;
+  min-width: 230px;
 }
 
 .agp-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 4px 11px;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 12px;
   font-weight: 600;
   background: var(--agp-surface-strong);
   border: 1px solid var(--agp-border);
@@ -111,15 +114,15 @@
 }
 
 .agp-tab-btn {
-  padding: 8px 16px;
+  padding: 9px 18px;
   border-radius: 8px;
   border: 1px solid transparent;
   background: transparent;
   color: inherit;
-  font-size: 0.9rem;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  opacity: 0.75;
+  opacity: 0.78;
   transition: all 0.18s ease;
 }
 
@@ -141,16 +144,16 @@
 /* Circular Radial Gauges Grid */
 .agp-gauges-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(170px, 1fr));
+  grid-template-columns: repeat(5, minmax(180px, 1fr));
   gap: 16px;
   margin-bottom: 18px;
 }
 
 @media (max-width: 1120px) {
-  .agp-gauges-grid { grid-template-columns: repeat(3, minmax(160px, 1fr)); }
+  .agp-gauges-grid { grid-template-columns: repeat(3, minmax(170px, 1fr)); }
 }
 @media (max-width: 680px) {
-  .agp-gauges-grid { grid-template-columns: repeat(2, minmax(140px, 1fr)); }
+  .agp-gauges-grid { grid-template-columns: repeat(2, minmax(150px, 1fr)); }
 }
 
 .agp-gauge-card {
@@ -171,23 +174,23 @@
 }
 
 .agp-gauge-label {
-  font-size: 0.78rem;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  opacity: 0.75;
+  opacity: 0.8;
   margin-bottom: 10px;
 }
 
 .agp-ring-wrap {
   position: relative;
-  width: 128px;
-  height: 128px;
+  width: 138px;
+  height: 138px;
 }
 
 .agp-ring-svg {
-  width: 128px;
-  height: 128px;
+  width: 138px;
+  height: 138px;
   transform: rotate(135deg);
   overflow: visible;
 }
@@ -219,16 +222,16 @@
 }
 
 .agp-ring-value {
-  font-size: 1.55rem;
+  font-size: 25px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
 
 .agp-ring-unit {
-  font-size: 0.74rem;
-  opacity: 0.75;
-  margin-top: 3px;
+  font-size: 12px;
+  opacity: 0.78;
+  margin-top: 4px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -238,16 +241,17 @@
   justify-content: center;
   gap: 6px;
   margin-top: 10px;
-  font-size: 0.76rem;
-  opacity: 0.85;
+  font-size: 12px;
+  opacity: 0.9;
   text-align: center;
 }
 
 .agp-meta-chip {
-  padding: 2px 7px;
+  padding: 3px 8px;
   border-radius: 6px;
   background: var(--agp-surface-strong);
   font-variant-numeric: tabular-nums;
+  font-size: 12px;
 }
 
 /* Cards & Two-Column Layout */
@@ -275,17 +279,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 0.98rem;
+  font-size: 16px;
   font-weight: 700;
-  margin-bottom: 12px;
-  padding-bottom: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 9px;
   border-bottom: 1px solid var(--agp-border);
 }
 
 /* Rolling Telemetry Chart */
 .agp-chart-wrap {
   width: 100%;
-  height: 130px;
+  height: 136px;
   position: relative;
 }
 
@@ -298,9 +302,9 @@
 .agp-chart-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
-  font-size: 0.78rem;
-  margin-top: 8px;
+  gap: 16px;
+  font-size: 12.5px;
+  margin-top: 10px;
 }
 
 .agp-legend-item {
@@ -310,7 +314,7 @@
 }
 
 .agp-legend-swatch {
-  width: 10px;
+  width: 12px;
   height: 3px;
   border-radius: 2px;
   display: inline-block;
@@ -320,26 +324,26 @@
 .agp-kv-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 16px;
-  font-size: 0.85rem;
+  gap: 8px 18px;
+  font-size: 13.5px;
 }
 
 .agp-kv {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  padding: 5px 0;
+  padding: 6px 0;
   border-bottom: 1px dashed var(--agp-border);
 }
 
-.agp-kv-k { opacity: 0.72; }
+.agp-kv-k { opacity: 0.76; }
 .agp-kv-v { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
 
 .agp-codecs-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 14px;
 }
 
 @media (max-width: 680px) {
@@ -347,35 +351,35 @@
 }
 
 .agp-codec-box {
-  padding: 8px 10px;
+  padding: 9px 10px;
   border-radius: 8px;
   background: var(--agp-surface-strong);
   border: 1px solid var(--agp-border);
   text-align: center;
-  font-size: 0.78rem;
+  font-size: 12.5px;
 }
 
-.agp-codec-name { font-weight: 700; margin-bottom: 4px; }
+.agp-codec-name { font-weight: 700; margin-bottom: 6px; font-size: 13px; }
 
 /* Tables */
 .agp-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.86rem;
+  font-size: 13.5px;
 }
 
 .agp-table th {
   text-align: left;
-  font-size: 0.74rem;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  opacity: 0.72;
-  padding: 8px 10px;
+  opacity: 0.76;
+  padding: 9px 10px;
   border-bottom: 1px solid var(--agp-border);
 }
 
 .agp-table td {
-  padding: 9px 10px;
+  padding: 10px;
   border-bottom: 1px solid rgba(128, 128, 128, 0.14);
   vertical-align: middle;
 }
@@ -385,12 +389,12 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 14px;
+  padding: 8px 15px;
   border-radius: 8px;
   border: 1px solid var(--agp-border);
   background: var(--agp-surface-strong);
   color: inherit;
-  font-size: 0.84rem;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -406,18 +410,18 @@
 
 .agp-btn.primary:hover { filter: brightness(1.08); }
 
-.agp-btn.sm { padding: 4px 10px; font-size: 0.78rem; }
+.agp-btn.sm { padding: 6px 12px; font-size: 12.5px; }
 .agp-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* Docker Cards */
 .agp-docker-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
   gap: 14px;
 }
 
 .agp-docker-card {
-  padding: 14px 16px;
+  padding: 16px 18px;
   border-radius: 12px;
   background: var(--agp-surface);
   border: 1px solid var(--agp-border);
@@ -427,7 +431,7 @@
 }
 
 .agp-docker-card.recommended {
-  border-color: rgba(255, 94, 26, 0.42);
+  border-color: rgba(255, 94, 26, 0.45);
 }
 
 .agp-docker-top {
@@ -437,8 +441,8 @@
   gap: 8px;
 }
 
-.agp-docker-name { font-weight: 700; font-size: 0.95rem; }
-.agp-docker-image { font-size: 0.75rem; opacity: 0.7; word-break: break-all; }
+.agp-docker-name { font-weight: 700; font-size: 15px; }
+.agp-docker-image { font-size: 12px; opacity: 0.72; word-break: break-all; margin-top: 2px; }
 
 .agp-docker-badges {
   display: flex;
@@ -447,12 +451,12 @@
 }
 
 .agp-docker-tip {
-  font-size: 0.78rem;
-  opacity: 0.84;
-  padding: 8px 10px;
+  font-size: 13px;
+  opacity: 0.88;
+  padding: 10px 12px;
   border-radius: 8px;
   background: var(--agp-surface-strong);
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .agp-docker-actions {
@@ -469,21 +473,21 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 12px 0;
+  padding: 14px 0;
   border-bottom: 1px solid var(--agp-border);
 }
 
 .agp-control-row:last-child { border-bottom: none; }
 
-.agp-control-info { max-width: 440px; }
-.agp-control-label { font-weight: 700; font-size: 0.9rem; }
-.agp-control-desc { font-size: 0.78rem; opacity: 0.75; margin-top: 2px; }
+.agp-control-info { max-width: 480px; }
+.agp-control-label { font-weight: 700; font-size: 14.5px; }
+.agp-control-desc { font-size: 12.5px; opacity: 0.78; margin-top: 3px; line-height: 1.45; }
 
 .agp-slider-wrap {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-width: 260px;
+  min-width: 270px;
 }
 
 .agp-slider-wrap input[type="range"] {
@@ -492,9 +496,10 @@
 }
 
 .agp-slider-val {
-  min-width: 68px;
+  min-width: 72px;
   text-align: right;
   font-weight: 700;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -504,14 +509,14 @@
   right: 22px;
   bottom: 22px;
   z-index: 9999;
-  max-width: 460px;
-  padding: 12px 16px;
+  max-width: 480px;
+  padding: 13px 18px;
   border-radius: 10px;
   background: #1b1f2a;
   color: #f8fafc;
   border: 1px solid rgba(255, 94, 26, 0.65);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
-  font-size: 0.86rem;
+  font-size: 13.5px;
   display: none;
 }
 
@@ -519,22 +524,14 @@
 
 /* Native Unraid Dashboard Compact Tile */
 .agp-dash-wrap {
-  padding: 6px 4px 10px;
-}
-
-.agp-dash-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
-  font-size: 0.82rem;
+  padding: 8px 4px 10px;
+  font-size: 13px;
 }
 
 .agp-dash-rings {
   display: grid;
-  grid-template-columns: repeat(4, minmax(66px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(4, minmax(72px, 1fr));
+  gap: 10px;
 }
 
 .agp-dash-ring-item {
@@ -546,13 +543,13 @@
 
 .agp-dash-ring-box {
   position: relative;
-  width: 68px;
-  height: 68px;
+  width: 74px;
+  height: 74px;
 }
 
 .agp-dash-ring-box svg {
-  width: 68px;
-  height: 68px;
+  width: 74px;
+  height: 74px;
   transform: rotate(135deg);
 }
 
@@ -562,15 +559,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.82rem;
+  font-size: 14px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
 .agp-dash-ring-lbl {
-  font-size: 0.7rem;
-  opacity: 0.78;
-  margin-top: 4px;
+  font-size: 12px;
+  opacity: 0.84;
+  margin-top: 5px;
   font-weight: 600;
 }
 
@@ -580,9 +577,9 @@
   justify-content: space-between;
   align-items: center;
   gap: 6px;
-  margin-top: 10px;
+  margin-top: 12px;
   padding-top: 8px;
-  border-top: 1px solid rgba(128, 128, 128, 0.2);
-  font-size: 0.75rem;
-  opacity: 0.85;
+  border-top: 1px solid rgba(128, 128, 128, 0.22);
+  font-size: 12px;
+  opacity: 0.88;
 }

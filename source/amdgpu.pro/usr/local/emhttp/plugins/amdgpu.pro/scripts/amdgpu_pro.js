@@ -303,8 +303,8 @@
             <div class="agp-codec-box">
               <div class="agp-codec-name">${lbl}</div>
               <div>
-                <span class="agp-pill ${c.decode ? 'ok' : ''}" style="padding:1px 6px;font-size:0.7rem;">DEC ${c.decode ? '✓' : '—'}</span>
-                <span class="agp-pill ${c.encode ? 'ok' : ''}" style="padding:1px 6px;font-size:0.7rem;">ENC ${c.encode ? '✓' : '—'}</span>
+                <span class="agp-pill ${c.decode ? 'ok' : ''}" style="padding:2px 7px;font-size:11px;">DEC ${c.decode ? '✓' : '—'}</span>
+                <span class="agp-pill ${c.encode ? 'ok' : ''}" style="padding:2px 7px;font-size:11px;">ENC ${c.encode ? '✓' : '—'}</span>
               </div>
             </div>
           `;
