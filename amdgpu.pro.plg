@@ -6,8 +6,8 @@
 <!ENTITY launch "Settings/AmdGpuPro">
 <!ENTITY plugdir "/usr/local/emhttp/plugins/&name;">
 <!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/&name;.plg">
-<!ENTITY version "2026.12.14">
-<!ENTITY md5 "f8968e9dc2e2c137d35e7b033c3d9942">
+<!ENTITY version "2026.12.14.1">
+<!ENTITY md5 "1387ee4ba56829805bda98fda880c5dd">
 <!ENTITY pkgname "&name;-&version;-x86_64-1">
 ]>
 
