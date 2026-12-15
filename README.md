@@ -2,7 +2,7 @@
 
 A modern, zero-dependency **AMD Radeon GPU Management, Circular Gauge Telemetry & Docker/Plex Passthrough Plugin** for **Unraid 7.x**.
 
-Built natively on Unraid 7's Linux 6.x `amdgpu` sysfs, `hwmon`, and DRM `fdinfo` interfaces — no fragile external binaries required. Works across AMD Radeon RDNA 1/2/3/4 discrete GPUs (RX 5000 / 6000 / 7000 / 9000 series), Polaris/Vega cards, and AMD Ryzen iGPUs/APUs.
+Built natively on Unraid 7's Linux 6.x `amdgpu` sysfs, `hwmon`, and DRM `fdinfo` interfaces — no fragile external binaries required.
 
 ## Features
 
@@ -18,14 +18,22 @@ Built natively on Unraid 7's Linux 6.x `amdgpu` sysfs, `hwmon`, and DRM `fdinfo`
   - AMD Workload Power Profiles (`VIDEO` for transcoding, `COMPUTE` for ROCm AI, `POWER_SAVING`, `3D_FULL_SCREEN`, `BOOTUP_DEFAULT`).
   - Fan Auto (Zero-RPM) or Manual PWM with built-in thermal safety guardrails and 1-click **Restore Stock Defaults**.
 
+## Supported Hardware & Notes
+
+- **Supported GPUs:** Works out of the box with modern AMD GPUs using Unraid 7's built-in `amdgpu` kernel driver:
+  - **Discrete Radeon:** RX 9000 (RDNA 4), RX 7000 (RDNA 3), RX 6000 (RDNA 2), RX 5000 (RDNA 1), Vega, and Polaris (RX 400/500).
+  - **AMD Ryzen iGPUs / APUs:** Ryzen 3000G / 4000G / 5000G / 7000 / 8000G / 9000 series (controls not supported by APUs, such as discrete fan PWM or power caps, are automatically disabled gracefully).
+  - **Multi-GPU & VM Passthrough:** Supports switching between multiple AMD GPUs and automatically detects GPUs bound to `vfio-pci` for VM passthrough.
+- **Older Pre-GCN / GCN 1.0 Cards (HD 7000 / R7 / R9 200):** Cards using the legacy `radeon` kernel module instead of `amdgpu` do not expose `amdgpu` DRM `fdinfo` or modern power profiles.
+- **RDNA 3 / RDNA 4 Fan & Power Controls:** Some newer VBIOSes lock manual fan PWM or overdrive controls in Linux unless `amdgpu.ppfeaturemask=0xffffffff` is added to your Unraid syslinux boot configuration. Any locked control is safely disabled in the UI while telemetry and Docker helpers continue working normally.
+
 ## Installation
 
-1. Open **Plugins → Install Plugin** in Unraid 7+.
-2. Paste:
+1. Open **Apps** in Unraid 7+ and search for **AMD GPU Pro** *(or go to **Plugins → Install Plugin** and paste the URL below)*:
    ```
    https://raw.githubusercontent.com/techystreamer/amdgpu-pro/main/amdgpu.pro.plg
    ```
-3. Click **Install**, then open **Settings → AMD GPU Pro** (and check your **Dashboard**!).
+2. Open **Settings → AMD GPU Pro** (and check your **Dashboard**!).
 
 ## License
 

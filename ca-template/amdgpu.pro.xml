@@ -10,7 +10,7 @@
   <Category>Tools:Utilities</Category>
   <MinVer>7.0.0</MinVer>
   <License>MIT</License>
-  <ExtraSearchTerms>amd radeon gpu rx rdna telemetry transcoding plex jellyfin vaapi rocm fan power dashboard</ExtraSearchTerms>
+  <ExtraSearchTerms>amd radeon gpu rx rdna apu ryzen telemetry transcoding plex jellyfin vaapi rocm fan power dashboard</ExtraSearchTerms>
   <Overview>
 AMD GPU Pro is a zero-dependency AMD Radeon GPU management, telemetry, and Docker/Plex passthrough plugin built for Unraid 7.x.
 
@@ -18,7 +18,11 @@ Key Features:
 - Circular SVG Radial Gauges: Live animated rings for GPU Core Load, VRAM Usage, Temperature (Edge, Hotspot/Junction, Memory), Power Draw vs. Cap, and Fan Speed / Zero-RPM.
 - Native Unraid 7 Dashboard Tile: Compact 4-ring circular gauge widget right on your Unraid Dashboard showing GPU %, VRAM %, Temp, Power, Fan, and active containers.
 - Per-Container GPU Monitor (DRM fdinfo): Identifies which Docker containers (Plex, Jellyfin, Tdarr, Ollama, etc.) are using your AMD GPU, their VRAM footprint, and active GFX / VCN Decode / VCN Encode / Compute engines.
-- One-Click Docker &amp; Plex Setup Helper: Automatically scans your containers and safely backs up &amp; patches Unraid Docker XML templates with /dev/dri (plus optional /dev/kfd and HSA_OVERRIDE_GFX_VERSION for ROCm AI containers) alongside a 1-click /dev/dri permission fixer.
+- One-Click Docker &amp; Plex Setup Helper: Automatically scans your containers and safely backs up &amp; patches Unraid Docker XML templates with /dev/dri (plus optional /dev/kfd and HSA_OVERRIDE_GFX_VERSION for ROCm AI containers) alongside a 1-click /dev/dri permission fixer and hardware VCN codec matrix.
 - Safe Power, Workload Profile &amp; Fan Tuning: Adjust hardware-clamped Power Cap (W), AMD Workload Power Profiles (VIDEO for transcoding, COMPUTE for ROCm, POWER_SAVING), Performance Levels, and Fan PWM with thermal guardrails and automatic persistence on array start.
+
+Supported Hardware &amp; Notes:
+- Supports modern AMD GPUs using Unraid 7's built-in amdgpu driver: Radeon RX 9000 (RDNA 4), RX 7000 (RDNA 3), RX 6000 (RDNA 2), RX 5000 (RDNA 1), Vega, Polaris (RX 400/500), and Ryzen iGPUs/APUs, including multi-GPU and vfio-pci detection.
+- Legacy pre-GCN cards using the older radeon kernel driver are not supported for full amdgpu telemetry. On some RDNA 3/4 cards, manual fan/power tuning may require amdgpu.ppfeaturemask=0xffffffff in syslinux boot options (locked controls disable gracefully while telemetry and Docker helpers remain active).
   </Overview>
 </Plugin>
