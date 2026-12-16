@@ -10,8 +10,58 @@ const AMDGPU_PRO_PLUGIN = 'amdgpu.pro';
 const AMDGPU_PRO_CFG_DIR = '/boot/config/plugins/amdgpu.pro';
 const AMDGPU_PRO_CFG_FILE = '/boot/config/plugins/amdgpu.pro/settings.json';
 const AMDGPU_PRO_TEMPLATES_DIR = '/boot/config/plugins/dockerMan/templates-user';
-const AMDGPU_PRO_FDINFO_CACHE = '/tmp/amdgpu_pro_fdinfo.json';
-const AMDGPU_PRO_DOCKER_CACHE = '/tmp/amdgpu_pro_docker_map.json';
+const AMDGPU_PRO_CACHE_DIR = '/run/amdgpu.pro';
+const AMDGPU_PRO_FDINFO_CACHE = AMDGPU_PRO_CACHE_DIR . '/fdinfo.json';
+const AMDGPU_PRO_DOCKER_CACHE = AMDGPU_PRO_CACHE_DIR . '/docker_map.json';
+
+/**
+ * Keep telemetry caches in a private, root-owned runtime directory.
+ * Refuse unexpected existing paths rather than following or repairing them.
+ */
+function amdgpu_cache_ready(): bool {
+    if (!file_exists(AMDGPU_PRO_CACHE_DIR) && !is_link(AMDGPU_PRO_CACHE_DIR)) {
+        @mkdir(AMDGPU_PRO_CACHE_DIR, 0700);
+    }
+    clearstatcache(true, AMDGPU_PRO_CACHE_DIR);
+    $stat = @lstat(AMDGPU_PRO_CACHE_DIR);
+    return $stat !== false
+        && ($stat['mode'] & 0170000) === 0040000
+        && $stat['uid'] === 0
+        && ($stat['mode'] & 0777) === 0700;
+}
+
+/**
+ * Atomically replace a cache without exposing partial JSON to parallel polls.
+ * Cache failure must not prevent returning freshly collected telemetry.
+ */
+function amdgpu_write_cache(string $path, array $data): void {
+    if (!in_array($path, [AMDGPU_PRO_FDINFO_CACHE, AMDGPU_PRO_DOCKER_CACHE], true)
+        || !amdgpu_cache_ready()) {
+        return;
+    }
+    $json = json_encode($data);
+    if ($json === false) {
+        return;
+    }
+    $tmp = @tempnam(AMDGPU_PRO_CACHE_DIR, '.cache-');
+    if ($tmp === false) {
+        return;
+    }
+    // tempnam may fall back to the system temp directory if creation fails.
+    if (dirname($tmp) !== AMDGPU_PRO_CACHE_DIR) {
+        @unlink($tmp);
+        return;
+    }
+    try {
+        if (@file_put_contents($tmp, $json) === strlen($json)) {
+            @rename($tmp, $path);
+        }
+    } finally {
+        if (is_file($tmp)) {
+            @unlink($tmp);
+        }
+    }
+}
 
 /**
  * Read a sysfs file cleanly, returning null if unreadable.
@@ -475,7 +525,7 @@ function amdgpu_discover_gpus(): array {
  * Build a short-lived cache of Docker container full ID -> container name.
  */
 function amdgpu_docker_id_map(): array {
-    if (is_readable(AMDGPU_PRO_DOCKER_CACHE) && (time() - (int)@filemtime(AMDGPU_PRO_DOCKER_CACHE)) < 5) {
+    if (amdgpu_cache_ready() && is_readable(AMDGPU_PRO_DOCKER_CACHE) && (time() - (int)@filemtime(AMDGPU_PRO_DOCKER_CACHE)) < 5) {
         $cached = json_decode((string)@file_get_contents(AMDGPU_PRO_DOCKER_CACHE), true);
         if (is_array($cached)) {
             return $cached;
@@ -490,7 +540,7 @@ function amdgpu_docker_id_map(): array {
             $map[substr(trim($id), 0, 12)] = trim($name);
         }
     }
-    @file_put_contents(AMDGPU_PRO_DOCKER_CACHE, json_encode($map));
+    amdgpu_write_cache(AMDGPU_PRO_DOCKER_CACHE, $map);
     return $map;
 }
 
@@ -515,7 +565,7 @@ function amdgpu_pid_to_container(int $pid, array $dockerMap): ?string {
 function amdgpu_get_gpu_processes(): array {
     $now = microtime(true);
     $prevData = [];
-    if (is_readable(AMDGPU_PRO_FDINFO_CACHE)) {
+    if (amdgpu_cache_ready() && is_readable(AMDGPU_PRO_FDINFO_CACHE)) {
         $dec = json_decode((string)@file_get_contents(AMDGPU_PRO_FDINFO_CACHE), true);
         if (is_array($dec)) {
             $prevData = $dec;
@@ -602,7 +652,7 @@ function amdgpu_get_gpu_processes(): array {
         }
     }
 
-    @file_put_contents(AMDGPU_PRO_FDINFO_CACHE, json_encode(['ts' => $now, 'clients' => $newCache]));
+    amdgpu_write_cache(AMDGPU_PRO_FDINFO_CACHE, ['ts' => $now, 'clients' => $newCache]);
 
     // Sort by VRAM usage desc
     $list = array_values($clients);

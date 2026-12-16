@@ -72,6 +72,7 @@ After installing or updating, hard-refresh your browser (Ctrl/Cmd+Shift+R) if th
             done
             rm -rf &plugdir;
             rm -rf /boot/config/plugins/&name;
+            rm -rf /run/amdgpu.pro
             rm -f /tmp/amdgpu_pro_fdinfo.json /tmp/amdgpu_pro_docker_map.json
         </INLINE>
     </FILE>
