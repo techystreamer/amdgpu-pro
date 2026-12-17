@@ -15,6 +15,14 @@
     <CHANGES>
 After installing or updating, hard-refresh your browser (Ctrl/Cmd+Shift+R) if the AMD GPU Pro page or Dashboard tile does not display immediately.
 
+###2026.12.16
+- Security hardening (PR #1 via unraid-ca-review-bot): Moved telemetry &amp; Docker ID caches out of shared `/tmp` into a private root-owned `0700` runtime directory (`/run/amdgpu.pro`) with atomic temp-file writes and uninstall cleanup
+- Least-privilege device permissions: Hardened `fix_permissions.php` and boot script to default to `0660` (`root:video`), strictly validate character device nodes (refusing symlinks), and disable boot permission persistence unless explicitly enabled
+- Added explicit user confirmation prompts before modifying `/dev/dri`/`/dev/kfd` permissions or patching Unraid `dockerMan` XML templates
+
+###2026.12.14.1
+- Fixed UI typography to use explicit `px` sizing immune to Unraid's `62.5%` root font scaling across all themes
+
 ###2026.12.14
 - Initial release of AMD GPU Pro (`amdgpu.pro`) for Unraid 7.x
 - Graphic circular SVG radial gauges for GPU Load, VRAM Usage, Temperature (Edge / Hotspot / Memory), Power Draw vs. Cap, and Fan Speed / Zero-RPM

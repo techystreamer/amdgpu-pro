@@ -555,13 +555,16 @@
     const refBtn = document.getElementById('agp-refresh-docker');
     if (refBtn) refBtn.addEventListener('click', loadContainers);
 
-    // Fix /dev/dri & /dev/kfd permissions
+    // Fix /dev/dri & /dev/kfd permissions (least-privilege 0660 root:video by default)
     const permBtn = document.getElementById('agp-fix-perms-btn');
     if (permBtn) {
       permBtn.addEventListener('click', async () => {
+        if (!window.confirm('Set AMD GPU device nodes (/dev/dri/card*, /dev/dri/renderD*, /dev/kfd) to least-privilege mode 0660 (group: video)?')) {
+          return;
+        }
         permBtn.disabled = true;
         try {
-          const r = await postForm('fix_permissions.php', { persist_boot: true });
+          const r = await postForm('fix_permissions.php', { mode: '0660', persist_boot: 'false' });
           showToast(r.message || 'Permissions updated.', !r.ok);
           loadContainers();
         } finally {
@@ -587,11 +590,15 @@
         }
         const attachBtn = e.target.closest('[data-attach-tpl]');
         if (attachBtn) {
+          const tpl = attachBtn.getAttribute('data-attach-tpl');
+          const needsKfd = attachBtn.getAttribute('data-needs-kfd') === '1';
+          const hsa = attachBtn.getAttribute('data-hsa') || '';
+          const devs = ['/dev/dri'].concat(needsKfd ? ['/dev/kfd'] : []).concat(hsa ? [`HSA_OVERRIDE_GFX_VERSION=${hsa}`] : []);
+          if (!window.confirm(`Update Unraid Docker template "${tpl}" to add ${devs.join(', ')}?\n\nA backup (${tpl}.amdgpu-pro.bak) will be created automatically before modifying the XML.`)) {
+            return;
+          }
           attachBtn.disabled = true;
           try {
-            const tpl = attachBtn.getAttribute('data-attach-tpl');
-            const needsKfd = attachBtn.getAttribute('data-needs-kfd') === '1';
-            const hsa = attachBtn.getAttribute('data-hsa') || '';
             const r = await postForm('attach_docker.php', {
               template_file: tpl,
               add_dri: true,
